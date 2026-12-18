@@ -1,5 +1,5 @@
 import { ApiPropertyOptional, ApiProperty } from '@nestjs/swagger';
-import { IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsNumber, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 
 export class UpdateMeRequestDto {
   @ApiPropertyOptional()
@@ -13,6 +13,20 @@ export class UpdateMeRequestDto {
   @IsString()
   @MaxLength(100)
   lastName?: string;
+
+  @ApiPropertyOptional({ description: 'Height in centimeters' })
+  @IsOptional()
+  @IsNumber()
+  @Min(30)
+  @Max(300)
+  heightCm?: number;
+
+  @ApiPropertyOptional({ description: 'Weight in kilograms' })
+  @IsOptional()
+  @IsNumber()
+  @Min(1)
+  @Max(700)
+  weightKg?: number;
 }
 
 export class UserMeResponseDto {
@@ -33,4 +47,10 @@ export class UserMeResponseDto {
 
   @ApiPropertyOptional({ description: 'Mirrored from auth-service' })
   status?: string;
+
+  @ApiPropertyOptional({ description: 'Height in centimeters' })
+  heightCm?: number;
+
+  @ApiPropertyOptional({ description: 'Weight in kilograms' })
+  weightKg?: number;
 }

@@ -26,10 +26,23 @@ interface OpenRouterResponse {
 export class AiService {
   private readonly logger = new Logger(AiService.name);
   private readonly models: string[];
+  private readonly provider: 'local' | 'openrouter';
+  private readonly endpoint: string;
 
   // Inject ConfigService to read .env safely
   constructor(private configService: ConfigService, private memoryService: MemoryService) {
-    // FIX 1: Use '??' to default to empty string if undefined. This fixes the TS error.
+    const provider = this.configService.get<string>('AI_PROVIDER') ?? 'local';
+    if (provider !== 'local' && provider !== 'openrouter') throw new Error('AI_PROVIDER must be local or openrouter');
+    this.provider = provider;
+    if (provider === 'local') {
+      const url = new URL(this.configService.get<string>('AI_LOCAL_BASE_URL') ?? 'http://127.0.0.1:11434/v1');
+      if (url.protocol !== 'http:' || url.hostname !== '127.0.0.1' || url.username || url.password || url.search || url.hash) {
+        throw new Error('Local AI endpoint must be an HTTP 127.0.0.1 loopback URL');
+      }
+      this.endpoint = `${url.toString().replace(/\/$/, '')}/chat/completions`;
+    } else {
+      this.endpoint = 'https://openrouter.ai/api/v1/chat/completions';
+    }
     const primary = this.configService.get<string>('AI_MODEL_PRIMARY') ?? '';
     const fallbacks =
       this.configService.get<string>('AI_MODEL_FALLBACKS') ?? '';
@@ -169,18 +182,20 @@ Rules:
         this.logger.log(`Trying model: ${model}...`);
 
         const response = await axios.post<OpenRouterResponse>(
-          'https://openrouter.ai/api/v1/chat/completions',
+          this.endpoint,
           {
             model: model,
             messages: fullConversation,
           },
           {
-            headers: {
+            headers: this.provider === 'openrouter' ? {
               Authorization: `Bearer ${this.configService.get<string>('OPENROUTER_API_KEY')}`,
               'HTTP-Referer': this.configService.get<string>('APP_URL'),
               'X-Title': this.configService.get<string>('APP_NAME'),
-            },
-            timeout: 5000, // 5s timeout per model
+            } : {},
+            proxy: false,
+            maxRedirects: 0,
+            timeout: this.provider === 'local' ? 120000 : 5000,
           },
         );
 
@@ -215,7 +230,7 @@ Rules:
     }
 
     return {
-      answer: 'I am currently unavailable due to high traffic. Please try again later.',
+      answer: 'I am offline right now: no local AI model is available or reachable, so no AI answer was generated. Please try again later.',
       stage: 'ENOUGH',
       nextStep: null,
     };
@@ -468,15 +483,17 @@ Rules:
     for (const model of this.models) {
       try {
         const response = await axios.post<OpenRouterResponse>(
-          'https://openrouter.ai/api/v1/chat/completions',
+          this.endpoint,
           { model, messages: summaryPrompt },
           {
-            headers: {
+            headers: this.provider === 'openrouter' ? {
               Authorization: `Bearer ${this.configService.get<string>('OPENROUTER_API_KEY')}`,
               'HTTP-Referer': this.configService.get<string>('APP_URL'),
               'X-Title': this.configService.get<string>('APP_NAME'),
-            },
-            timeout: 5000,
+            } : {},
+            proxy: false,
+            maxRedirects: 0,
+            timeout: this.provider === 'local' ? 120000 : 5000,
           },
         );
         const content = response.data.choices[0].message.content ?? '';
@@ -512,15 +529,17 @@ Rules:
     for (const model of this.models) {
       try {
         const response = await axios.post<OpenRouterResponse>(
-          'https://openrouter.ai/api/v1/chat/completions',
+          this.endpoint,
           { model, messages: prompt },
           {
-            headers: {
+            headers: this.provider === 'openrouter' ? {
               Authorization: `Bearer ${this.configService.get<string>('OPENROUTER_API_KEY')}`,
               'HTTP-Referer': this.configService.get<string>('APP_URL'),
               'X-Title': this.configService.get<string>('APP_NAME'),
-            },
-            timeout: 4000,
+            } : {},
+            proxy: false,
+            maxRedirects: 0,
+            timeout: this.provider === 'local' ? 120000 : 4000,
           },
         );
         const content = response.data.choices[0].message.content ?? '';

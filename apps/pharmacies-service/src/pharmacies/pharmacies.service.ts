@@ -355,9 +355,7 @@ export class PharmaciesService {
     radiusMeters: number;
     limit: number;
   }) {
-    const lat = params.lat.toFixed(3);
-    const lng = params.lng.toFixed(3);
-    return `pharmacies:nearby:${lat}:${lng}:${params.radiusMeters}:${params.limit}`;
+    return `pharmacies:nearby:v2:${params.lat}:${params.lng}:${params.radiusMeters}:${params.limit}`;
   }
 
   private buildDetailCacheKey(id: string) {
@@ -381,9 +379,16 @@ export class PharmaciesService {
     const redis = this.redisService.redis;
     if (!redis) return;
     const normalized = city.toLowerCase();
-    const keys = await redis.keys(`pharmacies:*:${normalized}*`);
-    if (keys.length) {
-      await redis.del(keys);
+    const patterns = [
+      `pharmacies:*:${normalized}*`,
+      'pharmacies:nearby:*',
+      'pharmacies:detail:*',
+    ];
+    for (const pattern of patterns) {
+      const keys = await redis.keys(pattern);
+      if (keys.length) {
+        await redis.del(keys);
+      }
     }
   }
 

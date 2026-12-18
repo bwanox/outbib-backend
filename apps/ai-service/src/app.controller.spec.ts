@@ -1,6 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { AppController } from './app.controller';
 import { AiService } from './ai.service';
+import { MemoryService } from './memory/memory.service';
+import { JwtModule } from '@nestjs/jwt';
 
 describe('AppController', () => {
   let appController: AppController;
@@ -8,8 +10,10 @@ describe('AppController', () => {
 
   beforeEach(async () => {
     const app: TestingModule = await Test.createTestingModule({
+      imports: [JwtModule.register({ secret: 'test-only' })],
       controllers: [AppController],
       providers: [
+        { provide: MemoryService, useValue: {} },
         {
           provide: AiService,
           useValue: {
@@ -30,12 +34,12 @@ describe('AppController', () => {
       const mockMessages = [{ role: 'user', content: 'Hello' }];
       
       // 2. Call the controller
-      const result = await appController.chat(mockMessages);
+      const result = await appController.chat({}, mockMessages);
       
       // 3. Expect the result
       expect(result).toEqual({ answer: 'Mock AI Response', nextStep: null });
       // 4. Verify the service was called with our array
-      expect(aiService.getMedicalAdvice).toHaveBeenCalledWith(mockMessages);
+      expect(aiService.getMedicalAdvice).toHaveBeenCalledWith(mockMessages, undefined);
     });
   });
 });

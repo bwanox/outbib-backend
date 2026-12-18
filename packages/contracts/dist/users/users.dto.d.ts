@@ -1,6 +1,8 @@
 export declare class UpdateMeRequestDto {
     firstName?: string;
     lastName?: string;
+    heightCm?: number;
+    weightKg?: number;
 }
 export declare class UserMeResponseDto {
     id: string;
@@ -9,4 +11,6 @@ export declare class UserMeResponseDto {
     lastName?: string;
     role?: string;
     status?: string;
+    heightCm?: number;
+    weightKg?: number;
 }

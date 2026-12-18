@@ -1,10 +1,20 @@
 import { Injectable, UnauthorizedException, ConflictException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
+import { createHash, randomUUID } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthEventsPublisher } from '../events/auth-events.publisher';
 
 const REFRESH_SALT_ROUNDS = 10;
+const REFRESH_HASH_PREFIX = 'sha256-bcrypt-v1:';
+
+function refreshDigest(token: string): string {
+  return createHash('sha256').update(token, 'utf8').digest('base64');
+}
+
+async function hashRefreshToken(token: string): Promise<string> {
+  return REFRESH_HASH_PREFIX + await bcrypt.hash(refreshDigest(token), REFRESH_SALT_ROUNDS);
+}
 
 @Injectable()
 export class AuthService {
@@ -47,7 +57,7 @@ export class AuthService {
     if (!ok) throw new UnauthorizedException('Invalid credentials');
 
     const { accessToken, refreshToken } = await this.issueTokens(user.id, user.email, user.role);
-    const refreshTokenHash = await bcrypt.hash(refreshToken, REFRESH_SALT_ROUNDS);
+    const refreshTokenHash = await hashRefreshToken(refreshToken);
 
     await (this.prisma as any)['user'].update({
       where: { id: user.id },
@@ -71,13 +81,22 @@ export class AuthService {
     if (user.status === 'disabled') throw new UnauthorizedException('Account disabled');
     if (!user.refreshTokenHash) throw new UnauthorizedException('Logged out');
 
-    const ok = await bcrypt.compare(refreshToken, user.refreshTokenHash);
+    if (!user.refreshTokenHash.startsWith(REFRESH_HASH_PREFIX)) {
+      throw new UnauthorizedException('Invalid refresh token');
+    }
+    const ok = await bcrypt.compare(refreshDigest(refreshToken), user.refreshTokenHash.slice(REFRESH_HASH_PREFIX.length));
     if (!ok) throw new UnauthorizedException('Invalid refresh token');
 
     // Rotate refresh token
     const tokens = await this.issueTokens(user.id, user.email, user.role);
-    const newHash = await bcrypt.hash(tokens.refreshToken, REFRESH_SALT_ROUNDS);
-    await (this.prisma as any)['user'].update({ where: { id: user.id }, data: { refreshTokenHash: newHash } });
+    const newHash = await hashRefreshToken(tokens.refreshToken);
+    // Only rotate the exact session we verified; logout or another refresh may
+    // have changed it while bcrypt and token signing were in progress.
+    const result = await (this.prisma as any)['user'].updateMany({
+      where: { id: user.id, refreshTokenHash: user.refreshTokenHash, status: user.status },
+      data: { refreshTokenHash: newHash },
+    });
+    if (result.count !== 1) throw new UnauthorizedException('Invalid refresh token');
 
     return tokens;
   }
@@ -149,7 +168,7 @@ export class AuthService {
       signOptions: { expiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d' },
     } as any);
 
-    const refreshToken = await refreshJwt.signAsync({ sub: userId, email, role });
+    const refreshToken = await refreshJwt.signAsync({ sub: userId, email, role, jti: randomUUID() });
 
     return { accessToken, refreshToken };
   }

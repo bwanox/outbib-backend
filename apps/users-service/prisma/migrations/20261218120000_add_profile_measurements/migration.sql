@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "UserProfile" ADD COLUMN "heightCm" DOUBLE PRECISION,
+ADD COLUMN "weightKg" DOUBLE PRECISION;

@@ -74,6 +74,10 @@ export class GooglePlacesProvider {
   constructor(private readonly configService: ConfigService) {}
 
   async fetchCityPharmacies(city: string, country?: string) {
+    const disabled = this.configService.get<string>('PHARMACIES_EXTERNAL_APIS_DISABLED');
+    if (['1', 'true', 'yes', 'on'].includes(disabled?.trim().toLowerCase() ?? '')) {
+      throw new Error('External pharmacy API calls are disabled');
+    }
     const apiKey = this.requireApiKey();
     const query = country ? `pharmacy in ${city}, ${country}` : `pharmacy in ${city}`;
 

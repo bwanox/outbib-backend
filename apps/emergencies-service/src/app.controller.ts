@@ -1,34 +1,22 @@
-import { Body,Controller, Get,Post } from "@nestjs/common";
-import { AppService } from "./app.service";
-import {CreateEmerDto,Type,EmergencyStatusDto} from "./dto/create-emer.dto"
-import {EmergencyController} from "./emergency/emer.controller"
-import {EmergencyService} from "./emergency/emer.service"
+import { Body, Controller, Post, Req, UseGuards, BadRequestException } from '@nestjs/common';
+import { CreateEmerDto, Type } from './dto/create-emer.dto';
+import { EmergencyService } from './emergency/emer.service';
+import { LocalJwtGuard } from './auth/jwt-auth';
 
 @Controller()
 export class AppController {
-  /*constructor(private readonly appService: AppService) {}
+  constructor(private readonly service: EmergencyService) {}
 
-  @Get()
-  getHello(): string {
-    return this.appService.getHello();
-  }
-
-  @Get("health")
-  health() {
-    return { status: "ok" };
-  }*/
- constructor(private readonly Ec:EmergencyService){}
   @Post('Emergency')
-  async AddEmerg(@Body() dto:CreateEmerDto){
-    /*const dto=new CreateEmerDto();
-    dto.status=EmergencyStatusDto.ACTIVE;
-    dto.type=Type.GENERAL;
-    dto.title="crise cardiaque";
-    dto.message="aksjdfhasfhajksfhjahfsjkafh";
-    dto.latitude=19.2
-    dto.longitude=19.2*/
-    const userId="1";
-    await this.Ec.NotifyDoctor(userId,dto);
-    return {created:"True"};
+  @UseGuards(LocalJwtGuard)
+  async AddEmerg(@Req() req: { user: { sub: string } }, @Body() dto: CreateEmerDto) {
+    if (!dto || !Object.values(Type).includes(dto.type) || typeof dto.title !== 'string' || !dto.title.trim() || dto.title.length > 200 ||
+        (dto.message !== undefined && (typeof dto.message !== 'string' || dto.message.length > 2000)) ||
+        typeof dto.latitude !== 'number' || !Number.isFinite(dto.latitude) || Math.abs(dto.latitude) > 90 ||
+        typeof dto.longitude !== 'number' || !Number.isFinite(dto.longitude) || Math.abs(dto.longitude) > 180) {
+      throw new BadRequestException('Invalid synthetic record');
+    }
+    const record = await this.service.CreateEmer(req.user.sub, dto);
+    return { mode: 'synthetic-local-only', notificationSent: false, record };
   }
 }

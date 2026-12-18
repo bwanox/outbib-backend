@@ -22,9 +22,6 @@ COPY apps/auth-service apps/auth-service
 RUN npm -w @outbib/contracts run build
 RUN npm -w auth-service run build
 
-# Generate Prisma client (needed @ runtime)
-RUN npm -w auth-service run prisma:generate
-
 FROM node:20-bookworm-slim
 WORKDIR /app
 
@@ -60,12 +57,7 @@ COPY --from=builder /app/apps/auth-service/prisma ./prisma
 # (without this, deploy will say "No migration found in prisma/migrations" and tables won't be created)
 COPY --from=builder /app/apps/auth-service/prisma/migrations ./prisma/migrations
 
-# Prisma Client generation in npm workspaces typically writes artifacts under the repo-root node_modules.
-# Copy both the generated client runtime (.prisma) and the @prisma packages from the root.
-COPY --from=builder /app/node_modules/.prisma /app/apps/auth-service/node_modules/.prisma
-COPY --from=builder /app/node_modules/@prisma /app/apps/auth-service/node_modules/@prisma
-
-# Copy workspace node_modules so runtime has deps where Node resolves it.
+# Copy the auth-specific generated client and workspace dependencies.
 COPY --from=builder /app/apps/auth-service/node_modules ./node_modules
 
 # Copy compiled contracts output required at runtime

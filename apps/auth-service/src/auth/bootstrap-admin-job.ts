@@ -1,4 +1,4 @@
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient } from '.prisma/client';
 import * as bcrypt from 'bcrypt';
 
 function isTrue(v: string | undefined, defaultValue = false) {

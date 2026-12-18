@@ -15,6 +15,8 @@ const class_validator_1 = require("class-validator");
 class UpdateMeRequestDto {
     firstName;
     lastName;
+    heightCm;
+    weightKg;
 }
 exports.UpdateMeRequestDto = UpdateMeRequestDto;
 __decorate([
@@ -31,6 +33,22 @@ __decorate([
     (0, class_validator_1.MaxLength)(100),
     __metadata("design:type", String)
 ], UpdateMeRequestDto.prototype, "lastName", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Height in centimeters' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsNumber)(),
+    (0, class_validator_1.Min)(30),
+    (0, class_validator_1.Max)(300),
+    __metadata("design:type", Number)
+], UpdateMeRequestDto.prototype, "heightCm", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Weight in kilograms' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsNumber)(),
+    (0, class_validator_1.Min)(1),
+    (0, class_validator_1.Max)(700),
+    __metadata("design:type", Number)
+], UpdateMeRequestDto.prototype, "weightKg", void 0);
 class UserMeResponseDto {
     id;
     email;
@@ -38,6 +56,8 @@ class UserMeResponseDto {
     lastName;
     role;
     status;
+    heightCm;
+    weightKg;
 }
 exports.UserMeResponseDto = UserMeResponseDto;
 __decorate([
@@ -64,3 +84,11 @@ __decorate([
     (0, swagger_1.ApiPropertyOptional)({ description: 'Mirrored from auth-service' }),
     __metadata("design:type", String)
 ], UserMeResponseDto.prototype, "status", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Height in centimeters' }),
+    __metadata("design:type", Number)
+], UserMeResponseDto.prototype, "heightCm", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Weight in kilograms' }),
+    __metadata("design:type", Number)
+], UserMeResponseDto.prototype, "weightKg", void 0);

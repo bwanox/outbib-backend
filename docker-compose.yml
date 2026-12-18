@@ -148,7 +148,7 @@ services:
       PORT: "3000"
       DATABASE_URL: postgresql://outbib:outbib@postgres:5432/outbib_pharmacies
       REDIS_URL: redis://redis:6379
-      GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY:-[REDACTED_REMOVED_KEY]}
+      GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY:-}
       MAPS_DEFAULT_COUNTRY: ${MAPS_DEFAULT_COUNTRY:-}
       SYNC_CONCURRENCY: ${SYNC_CONCURRENCY:-3}
     env_file:
@@ -202,10 +202,12 @@ services:
       args:
         APP_NAME: ai-service
     container_name: outbib-ai-service
+    environment:
+      PORT: "3000"
     # THE FIX: Generate client at runtime, THEN start the app
     command: sh -c "npx prisma generate --schema=apps/ai-service/prisma/schema.prisma && node dist/apps/ai-service/main"
     ports:
-      - "3009:3009"
+      - "3009:3000"
     volumes:
       - .:/app
       - /app/node_modules

@@ -1,10 +1,12 @@
-import { Controller, Get, Post, Body, Patch, Param, Query } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Query, UseGuards } from '@nestjs/common';
+import { ReadOnlyGuard } from './read-only.guard';
 import { DoctorsService } from './doctors.service';
 import { MapsService } from './maps.service'; // <--- Import
 import { CreateDoctorDto } from './dto/create-doctor.dto';
 import { UpdateDoctorDto } from './dto/update-doctor.dto';
 
 @Controller('doctors')
+@UseGuards(ReadOnlyGuard)
 export class DoctorsController {
   constructor(
     private readonly doctorsService: DoctorsService,

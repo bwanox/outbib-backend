@@ -12,10 +12,9 @@ function env(name: string, fallback: string) {
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  // CORS: required for Expo web / browser clients (handles OPTIONS preflight).
-  // For local dev we allow any origin; tighten this in production.
+  // Optional exact origin for isolated local stacks; preserve existing default otherwise.
   app.enableCors({
-    origin: true,
+    origin: process.env.CORS_ORIGIN || true,
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
@@ -194,8 +193,8 @@ async function bootstrap() {
   const aiTimeoutMs = Number(env("AI_PROXY_TIMEOUT_MS", "8000"));
   const aiRetries = Math.max(0, Number(env("AI_PROXY_RETRIES", "1")));
 
-  app.use('/ai', json({ limit: '1mb' }));
-  app.use('/ai', async (req: any, res: any) => {
+  app.use(['/ai', '/api/ai'], json({ limit: '1mb' }));
+  app.use(['/ai', '/api/ai'], async (req: any, res: any) => {
     // Express strips the mount path (/ai). Using req.originalUrl would include `/ai` again.
     // ai-service routes are mounted under `/ai`, so add exactly one `/ai` prefix.
     const upstreamPath = req.url || '/';

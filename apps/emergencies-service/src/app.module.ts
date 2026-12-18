@@ -1,16 +1,9 @@
 import { Module } from '@nestjs/common';
+import { JwtModule } from '@nestjs/jwt';
 import { AppController } from './app.controller';
-import { AppService } from './app.service';
-import {WebSocketModule} from './websocket/websocket.module'
-import {EmergencyModule} from "./emergency/emer.module"
-import {PrismaService} from "../prisma/prisma.service"
-import {WebSocketGw} from "./websocket/websocket.service"
-import {EmergencyService} from "./emergency/emer.service"
-import {EmergencyController} from "./emergency/emer.controller"
+import { EmergencyService } from './emergency/emer.service';
+import { PrismaService } from '../prisma/prisma.service';
+import { LocalJwtGuard } from './auth/jwt-auth';
 
-@Module({
-  imports: [EmergencyModule],
-  controllers: [AppController],
-  providers: [AppService,EmergencyService,PrismaService,WebSocketGw],
-})
+@Module({ imports: [JwtModule.register({})], controllers: [AppController], providers: [EmergencyService, PrismaService, LocalJwtGuard] })
 export class AppModule {}

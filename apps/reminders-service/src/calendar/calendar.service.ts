@@ -99,7 +99,11 @@ export class CalendarService {
 
   private async buildOccurrences(userId: string, from: Date, to: Date): Promise<OccurrenceResponseDto[]> {
     const existing = await (this.prisma as any)['calendarOccurrence'].findMany({
-      where: { userId, scheduledAt: { gte: from, lte: to } },
+      where: {
+        userId,
+        scheduledAt: { gte: from, lte: to },
+        source: { deletedAt: null }, // Filter out occurrences from soft-deleted sources
+      },
       orderBy: { scheduledAt: 'asc' },
       include: { source: true },
     });

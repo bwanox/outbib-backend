@@ -19,6 +19,8 @@ model UserProfile {
 
   firstName String?
   lastName  String?
+  heightCm  Float?
+  weightKg  Float?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }

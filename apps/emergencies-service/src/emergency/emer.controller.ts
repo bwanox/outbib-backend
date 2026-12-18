@@ -7,6 +7,6 @@ import {CreateEmerDto} from "../dto/create-emer.dto"
 export class EmergencyController{
     constructor(private readonly EmerServ:EmergencyService,private readonly WebServ:WebSocketGw){}
     async NotifyDoctors(userId:string,dto:CreateEmerDto){
-        await this.EmerServ.NotifyDoctor(userId,dto)
+        await this.EmerServ.CreateEmer(userId,dto)
     }
 }

@@ -11,6 +11,8 @@ export class UsersService {
     data: {
       firstName?: string;
       lastName?: string;
+      heightCm?: number;
+      weightKg?: number;
       role?: string;
       status?: string;
     },
@@ -18,7 +20,7 @@ export class UsersService {
     return (this.prisma as any)['userProfile'].upsert({
       where: { id: userId },
       create: { id: userId, email, ...data },
-      update: { ...data },
+      update: { email, ...data },
     });
   }
 

@@ -21,6 +21,8 @@ export class UsersController {
       email: profile?.email ?? (req.user?.email as string),
       firstName: profile?.firstName ?? undefined,
       lastName: profile?.lastName ?? undefined,
+      heightCm: profile?.heightCm ?? undefined,
+      weightKg: profile?.weightKg ?? undefined,
       role: profile?.role ?? (req.user?.role as string | undefined),
       status: profile?.status ?? (req.user?.status as string | undefined),
     };
@@ -40,6 +42,8 @@ export class UsersController {
       email: profile.email,
       firstName: profile.firstName ?? undefined,
       lastName: profile.lastName ?? undefined,
+      heightCm: profile.heightCm ?? undefined,
+      weightKg: profile.weightKg ?? undefined,
       role: profile.role ?? undefined,
       status: profile.status ?? undefined,
     };

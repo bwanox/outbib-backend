@@ -1,4 +1,3 @@
-import Bull from "bull"
 import dotenv from "dotenv"
 import { Injectable } from '@nestjs/common'
 @Injectable()
